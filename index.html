@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Clinik Care</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">C</div>
+          <div>
+            <strong>Clinik Care</strong>
+            <span>Patient Command Center</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Navigasi utama">
+          <a class="active" href="#dashboard">Dashboard</a>
+          <a href="#patients">Data Pasien</a>
+          <a href="#appointments">Jadwal</a>
+          <a href="#settings">Supabase</a>
+        </nav>
+
+        <div class="sidebar-card">
+          <span class="mini-label">Status sistem</span>
+          <strong id="connectionStatus">Belum terhubung</strong>
+          <p>Masukkan URL dan anon key Supabase untuk mengaktifkan database.</p>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <section class="hero" id="dashboard">
+          <div>
+            <span class="eyebrow">Clinik Care</span>
+            <h1>Kelola pasien, jadwal, dan layanan klinik dari satu dashboard.</h1>
+            <p>
+              Aplikasi CRUD klinik berbasis Supabase untuk mencatat pasien, keluhan, dokter tujuan,
+              jadwal kunjungan, dan status perawatan.
+            </p>
+          </div>
+          <div class="hero-actions">
+            <button class="primary-btn" type="button" id="openPatientForm">Tambah Pasien</button>
+            <a class="secondary-btn" href="#settings">Hubungkan Supabase</a>
+          </div>
+        </section>
+
+        <section class="stats-grid" aria-label="Ringkasan data">
+          <article>
+            <span>Total Pasien</span>
+            <strong id="totalPatients">0</strong>
+          </article>
+          <article>
+            <span>Menunggu</span>
+            <strong id="waitingPatients">0</strong>
+          </article>
+          <article>
+            <span>Dalam Perawatan</span>
+            <strong id="treatmentPatients">0</strong>
+          </article>
+          <article>
+            <span>Selesai</span>
+            <strong id="donePatients">0</strong>
+          </article>
+        </section>
+
+        <section class="content-grid">
+          <div class="workspace-panel" id="patients">
+            <div class="section-heading">
+              <div>
+                <span class="mini-label">CRUD Supabase</span>
+                <h2>Data Pasien</h2>
+              </div>
+              <button class="primary-btn compact" type="button" id="addPatientBtn">Tambah</button>
+            </div>
+
+            <div class="toolbar">
+              <input id="searchInput" type="search" placeholder="Cari nama, dokter, atau keluhan..." />
+              <select id="statusFilter" aria-label="Filter status">
+                <option value="">Semua status</option>
+                <option value="Menunggu">Menunggu</option>
+                <option value="Dalam Perawatan">Dalam Perawatan</option>
+                <option value="Selesai">Selesai</option>
+              </select>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Pasien</th>
+                    <th>Layanan</th>
+                    <th>Dokter</th>
+                    <th>Jadwal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="patientRows">
+                  <tr>
+                    <td colspan="6" class="empty-state">Belum ada data. Hubungkan Supabase lalu tambah pasien.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="workspace-panel" id="settings">
+            <div class="section-heading single">
+              <div>
+                <span class="mini-label">Database</span>
+                <h2>Konfigurasi Supabase</h2>
+              </div>
+            </div>
+
+            <form class="config-form" id="configForm">
+              <label>
+                Project URL
+                <input id="supabaseUrl" type="url" placeholder="https://xxxx.supabase.co" required />
+              </label>
+              <label>
+                Anon Key
+                <textarea id="supabaseKey" rows="4" placeholder="eyJhbGciOi..." required></textarea>
+              </label>
+              <button class="primary-btn" type="submit">Simpan & Muat Data</button>
+            </form>
+
+            <div class="schema-box">
+              <span class="mini-label">Nama tabel</span>
+              <strong>clinic_patients</strong>
+              <p>Jalankan SQL di file <code>supabase-schema.sql</code> pada Supabase SQL Editor.</p>
+            </div>
+          </aside>
+        </section>
+      </main>
+    </div>
+
+    <dialog id="patientDialog">
+      <form method="dialog" class="patient-form" id="patientForm">
+        <div class="modal-head">
+          <div>
+            <span class="mini-label" id="formMode">Tambah data</span>
+            <h2>Form Pasien</h2>
+          </div>
+          <button class="icon-btn" type="button" id="closeDialog" aria-label="Tutup">x</button>
+        </div>
+
+        <input type="hidden" id="patientId" />
+        <div class="form-grid">
+          <label>
+            Nama pasien
+            <input id="patientName" type="text" required placeholder="Contoh: Siti Aminah" />
+          </label>
+          <label>
+            Nomor HP
+            <input id="phone" type="tel" required placeholder="0812..." />
+          </label>
+          <label>
+            Layanan
+            <input id="service" type="text" required placeholder="Konsultasi umum" />
+          </label>
+          <label>
+            Dokter
+            <input id="doctor" type="text" required placeholder="dr. Nadia" />
+          </label>
+          <label>
+            Jadwal
+            <input id="appointmentDate" type="datetime-local" required />
+          </label>
+          <label>
+            Status
+            <select id="status" required>
+              <option value="Menunggu">Menunggu</option>
+              <option value="Dalam Perawatan">Dalam Perawatan</option>
+              <option value="Selesai">Selesai</option>
+            </select>
+          </label>
+          <label class="full">
+            Keluhan
+            <textarea id="complaint" rows="3" required placeholder="Keluhan singkat pasien"></textarea>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button class="secondary-btn" type="button" id="cancelForm">Batal</button>
+          <button class="primary-btn" type="submit">Simpan Data</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
